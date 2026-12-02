@@ -1156,7 +1156,7 @@
       { label: 'Kepulauan Riau', type: 'province', code: '21' },
       { label: 'Bangka Belitung', type: 'province', code: '19' },
       { label: 'Banten', type: 'province', code: '36' },
-      { label: 'DKI Jakarta', type: 'province', code: '31' },
+      { label: 'DKI Jakarta', type: 'none' },
       { label: 'Jawa Barat', type: 'province', code: '32' },
       { label: 'Jawa Tengah', type: 'province', code: '33' },
       { label: 'Jawa Timur', type: 'province', code: '35' },
@@ -1185,39 +1185,51 @@
       { label: 'Papua Barat Daya', type: 'province', code: '91' }
     ];
 
-    // Katalog pelatihan per kelompok jabatan (dapat diperbarui sesuai daftar resmi T.A. 2027)
+    // Katalog pelatihan resmi T.A. 2027 sesuai dropdown kuesioner
     const TRAINING_CATALOG = {
       penera: [
-        'Pelatihan Fungsional Penera Tingkat Ahli',
-        'Pelatihan Fungsional Penera Tingkat Terampil',
-        'Pelatihan Teknis Tera/Tera Ulang Alat Ukur Massa & Timbangan',
-        'Pelatihan Teknis Tera/Tera Ulang Pompa Ukur BBM & Tangki Ukur',
-        'Pelatihan Teknis Tera/Tera Ulang Meter Air & Meter Gas',
-        'Pelatihan Teknis Kalibrasi Anak Timbangan Standar',
-        'Pelatihan Manajemen Operasional Kemetrologian (MOK)'
+        'Pelatihan Peneraan Neraca, Dacin, dan P3K Ak.1 ( 1 - 3 Februari 2027 ) - [ SELESAI SELEKSI ]',
+        'Pelatihan Peneraan TS., dan TBI P3K Ak.1 ( 1 - 3 Februari 2027 )',
+        'Pelatihan Peneraan TS., dan TBI P3K Ak.2 ( 1 - 3 Februari 2027 )',
+        'Pelatihan Pengawasan BDKT Berat dan Volume ( 1 - 3 Februari 2027 )',
+        'Pelatihan Pengawasan PU BBM ( 1 - 3 Februari 2027 )',
+        'Pelatihan Peneraan TBO Ak.1 ( 1 - 3 Februari 2027 )',
+        'Pelatihan Peneraan PU BBM Ak.1 ( 1 - 3 Februari 2027 )',
+        'Pelatihan Peneraan TBO Ak.2 ( 1 - 3 Februari 2027 )',
+        'Pelatihan Peneraan PU BBM Ak.2 ( 1 - 3 Februari 2027 )',
+        'Pelatihan Pengawasan BDKT Berat P3K ( 1 - 3 Februari 2027 )',
+        'Pelatihan Pengawasan PU BBM P3K ( 1 - 3 Februari 2027 )',
+        'Pelatihan Peneraan Timbangan Jembatan ( 1 - 3 Februari 2027 )',
+        'Pelatihan Peneraan TUM ( 1 - 3 Februari 2027 )',
+        'Pelatihan Verifikasi Besaran Massa - Anak Timbangan ( 1 - 3 Februari 2027 )',
+        'Pelatihan Verifikasi Besaran Volume - Bejana Ukur ( 1 - 3 Februari 2027 )',
+        'Pelatihan MOK ( 1 - 3 Februari 2027 )',
+        'Pelatihan Peneraan PPKL Ak.1 ( 1 - 3 Februari 2027 )',
+        'Pelatihan Peneraan PPKL Ak.2 ( 1 - 3 Februari 2027 )',
+        'Pelatihan Pengawasan TBO ( 1 - 3 Februari 2027 )'
       ],
       pengawas: [
-        'Pelatihan Pengawasan Barang Dalam Keadaan Terbungkus (BDKT)',
-        'Pelatihan Pengawasan UTTP dan Satuan Ukuran',
-        'Pelatihan Penyidikan & Penegakan Hukum Bidang Metrologi Legal',
-        'Pelatihan Manajemen Pengawasan Metrologi Legal',
-        'Bimbingan Teknis Pengawasan Perdagangan Bidang Metrologi'
+        'Pelatihan untuk Pengawas Perdagangan'
       ],
       umum: [
-        'Pelatihan Dasar Kemetrologian & Pengenalan UTTP',
-        'Pelatihan Pengamat Tera & Pelayanan Tera/Tera Ulang',
-        'Pelatihan Pengawasan BDKT & Metrologi Legal Dasar',
-        'Pelatihan Manajemen Operasional Kemetrologian (MOK)',
-        'Pelatihan Administrasi & Tata Kelola Unit Metrologi Legal'
+        'Pelatihan untuk jabatan lainnya'
       ]
     };
 
     const PRIORITY_REASONS = [
-      'Kebutuhan peningkatan kompetensi sesuai uraian jabatan saat ini',
-      'Penugasan/rekomendasi pimpinan unit kerja',
-      'Persyaratan uji kompetensi atau kenaikan jenjang jabatan',
-      'Penyesuaian terhadap perkembangan regulasi & teknologi UTTP terbaru',
-      'Kebutuhan pemenuhan SDM pelaksana kemetrologian di daerah'
+      'potensi UTTP besar',
+      'Penambahan Ruang Lingkup',
+      'SDM yang memiliki kompetensi bidang belum ada atau terbatas',
+      'Kebutuhan pemenuhan kompetensi jenjang jabatan',
+      'Persyaratan pemenuhan SDM dalam rangka DTUPTU',
+      'Persyaratan pendirian/persyaratan operasional UML',
+      'Persyaratan pengajuan pegawai berhak ( formulir peneraan )',
+      'Persyaratan pengajuan PPML ( formulir pengawasan )'
+    ];
+
+    const PRIORITY_REASONS_WITH_NONE = [
+      ...PRIORITY_REASONS,
+      'Tidak Ada'
     ];
 
     // Deteksi embed iframe
@@ -1628,6 +1640,9 @@
           searchable: true,
           placeholder: 'Pilih Jabatan Anda...',
           onChange: (val) => {
+            ['prioritas_1', 'alasan_1', 'prioritas_2', 'alasan_2', 'prioritas_3', 'alasan_3'].forEach((k) => delete formData[k]);
+            if (val !== 'Lainnya') delete formData.jabatan_lainnya;
+            saveDraft();
             renderCustomJabatan(val, customJabatanSlot);
             notifyParentHeight();
           }
@@ -1730,44 +1745,46 @@
         container.appendChild(createSelectField({
           id: 'alasan_1',
           label: 'Alasan memilih pelatihan tersebut sebagai prioritas 1',
-          options: PRIORITY_REASONS,
+          options: branch.key === 'penera' ? PRIORITY_REASONS : PRIORITY_REASONS_WITH_NONE,
           required: true,
           placeholder: 'Pilih alasan prioritas 1...'
         }));
 
-        const p2ReasonSlot = document.createElement('div');
-        container.appendChild(createSelectField({
-          id: 'prioritas_2',
-          label: 'Prioritas 2: Pelatihan yang akan diikuti',
-          hint: 'Opsional — jika memilih lebih dari 1 pelatihan di tahun 2027',
-          options: branch.options,
-          required: false,
-          placeholder: 'Tidak memilih / Pilih pelatihan prioritas 2...',
-          onChange: (val) => {
-            if (!val) { delete formData.alasan_2; saveDraft(); }
-            renderOptionalReason(2, val, p2ReasonSlot);
-            notifyParentHeight();
-          }
-        }));
-        container.appendChild(p2ReasonSlot);
-        renderOptionalReason(2, formData.prioritas_2, p2ReasonSlot);
+        if (branch.key !== 'umum') {
+          const p2ReasonSlot = document.createElement('div');
+          container.appendChild(createSelectField({
+            id: 'prioritas_2',
+            label: 'Prioritas 2: Pelatihan yang akan diikuti',
+            hint: 'Opsional — jika memilih lebih dari 1 pelatihan di tahun 2027',
+            options: branch.options,
+            required: false,
+            placeholder: 'Tidak memilih / Pilih pelatihan prioritas 2...',
+            onChange: (val) => {
+              if (!val) { delete formData.alasan_2; saveDraft(); }
+              renderOptionalReason(2, val, p2ReasonSlot);
+              notifyParentHeight();
+            }
+          }));
+          container.appendChild(p2ReasonSlot);
+          renderOptionalReason(2, formData.prioritas_2, p2ReasonSlot);
 
-        const p3ReasonSlot = document.createElement('div');
-        container.appendChild(createSelectField({
-          id: 'prioritas_3',
-          label: 'Prioritas 3: Pelatihan yang akan diikuti',
-          hint: 'Opsional — jika memilih lebih dari 2 pelatihan di tahun 2027',
-          options: branch.options,
-          required: false,
-          placeholder: 'Tidak memilih / Pilih pelatihan prioritas 3...',
-          onChange: (val) => {
-            if (!val) { delete formData.alasan_3; saveDraft(); }
-            renderOptionalReason(3, val, p3ReasonSlot);
-            notifyParentHeight();
-          }
-        }));
-        container.appendChild(p3ReasonSlot);
-        renderOptionalReason(3, formData.prioritas_3, p3ReasonSlot);
+          const p3ReasonSlot = document.createElement('div');
+          container.appendChild(createSelectField({
+            id: 'prioritas_3',
+            label: 'Prioritas 3: Pelatihan yang akan diikuti',
+            hint: 'Opsional — jika memilih lebih dari 2 pelatihan di tahun 2027',
+            options: branch.options,
+            required: false,
+            placeholder: 'Tidak memilih / Pilih pelatihan prioritas 3...',
+            onChange: (val) => {
+              if (!val) { delete formData.alasan_3; saveDraft(); }
+              renderOptionalReason(3, val, p3ReasonSlot);
+              notifyParentHeight();
+            }
+          }));
+          container.appendChild(p3ReasonSlot);
+          renderOptionalReason(3, formData.prioritas_3, p3ReasonSlot);
+        }
       } else if (currentStage === 4) {
         // Tahap 5: Konfirmasi Pendaftaran
         const summaryBlocks = [
@@ -1909,7 +1926,7 @@
         slotEl.appendChild(createSelectField({
           id: `alasan_${num}`,
           label: `Alasan memilih pelatihan tersebut sebagai prioritas ${num}`,
-          options: PRIORITY_REASONS,
+          options: PRIORITY_REASONS_WITH_NONE,
           required: true,
           placeholder: `Pilih alasan prioritas ${num}...`
         }));
