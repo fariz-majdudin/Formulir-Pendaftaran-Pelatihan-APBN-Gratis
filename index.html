@@ -701,6 +701,137 @@
       flex-shrink: 0;
     }
 
+    /* File Upload Dropzone */
+    .upload-zone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      padding: 22px 16px;
+      border: 2px dashed #94a3b8;
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .upload-zone:hover,
+    .upload-zone.is-dragover {
+      border-color: var(--teal-600);
+      background: var(--teal-50);
+    }
+
+    .field-group.has-error .upload-zone {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-icon-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--teal-100);
+      color: var(--teal-700);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .upload-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--navy-950);
+    }
+
+    .upload-meta {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    .file-preview-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--valid-green);
+      background: var(--valid-bg);
+      border-radius: var(--radius-md);
+    }
+
+    .file-preview-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .file-thumb {
+      width: 44px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .file-badge-pdf {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .file-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-950);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 340px;
+    }
+
+    .file-size {
+      font-size: 11.5px;
+      color: var(--valid-green);
+      font-weight: 600;
+    }
+
+    .btn-remove-file {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: var(--danger);
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-remove-file:hover {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
     .consent-item {
       display: flex;
       align-items: flex-start;
@@ -1057,6 +1188,12 @@
         icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>'
       },
       {
+        id: 'berkas',
+        title: 'Unggah Berkas',
+        desc: 'Unggah dokumen persyaratan pendaftaran pelatihan (maks. 5 MB per berkas).',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>'
+      },
+      {
         id: 'konfirmasi',
         title: 'Konfirmasi Pendaftaran',
         desc: 'Periksa ringkasan data dan setujui pernyataan sebelum mengirim.',
@@ -1208,6 +1345,8 @@
     let maxUnlockedStage = 0;
     let formData = loadDraft();
     const regencyCache = {};
+    const uploadedFiles = {};
+    const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB per berkas
 
     function loadDraft() {
       try {
@@ -1780,7 +1919,51 @@
           renderOptionalReason(3, formData.prioritas_3, p3ReasonSlot);
         }
       } else if (currentStage === 4) {
-        // Tahap 5: Konfirmasi Pendaftaran
+        // Tahap 5: Unggah Berkas Pendaftaran
+        const infoBanner = document.createElement('div');
+        infoBanner.className = 'branch-banner';
+        infoBanner.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <div>
+            <strong>Silakan upload berkas pendaftaran sebagai berikut:</strong><br/>
+            <span style="font-weight:500;">1. Disposisi Pimpinan Untuk Mendaftar Pelatihan (PDF)<br/>2. Pas foto 4x6 (JPG) — <strong>Jika Tidak Menggunakan Foto dari user profil Kudagang</strong></span>
+          </div>
+        `;
+        container.appendChild(infoBanner);
+
+        container.appendChild(createFileUploadField({
+          id: 'disposisi',
+          label: '1. Disposisi Pimpinan Untuk Mendaftar Pelatihan (PDF)',
+          hint: 'Format PDF, maks. 5 MB',
+          accept: '.pdf,application/pdf',
+          kind: 'pdf',
+          required: true
+        }));
+
+        if (!formData.opsi_pas_foto) {
+          formData.opsi_pas_foto = 'kudagang';
+          saveDraft();
+        }
+
+        const pasFotoSlot = document.createElement('div');
+        container.appendChild(createRadioCardsField({
+          id: 'opsi_pas_foto',
+          label: '2. Pas Foto 4x6 (JPG)',
+          hint: 'Pilih sumber pas foto Anda',
+          options: [
+            { value: 'kudagang', label: 'Menggunakan Foto dari Profil Kudagang' },
+            { value: 'upload', label: 'Upload Pas Foto 4x6 (JPG)' }
+          ],
+          onChange: (val) => {
+            if (val === 'kudagang') delete uploadedFiles.pas_foto;
+            renderPasFotoUpload(val, pasFotoSlot);
+            notifyParentHeight();
+          }
+        }));
+        container.appendChild(pasFotoSlot);
+        renderPasFotoUpload(formData.opsi_pas_foto, pasFotoSlot);
+      } else if (currentStage === 5) {
+        // Tahap 6: Konfirmasi Pendaftaran
         const summaryBlocks = [
           {
             title: '1. Identitas Peserta',
@@ -1824,6 +2007,19 @@
               ['Alasan Prioritas 1', formData.alasan_1],
               ['Prioritas 2', formData.prioritas_2 || 'Tidak dipilih'],
               ['Prioritas 3', formData.prioritas_3 || 'Tidak dipilih']
+            ]
+          },
+          {
+            title: '5. Berkas Pendaftaran',
+            stepIdx: 4,
+            rows: [
+              ['Disposisi Pimpinan (PDF)', uploadedFiles.disposisi ? uploadedFiles.disposisi.name : 'Belum diunggah'],
+              [
+                'Pas Foto 4x6 (JPG)',
+                formData.opsi_pas_foto === 'kudagang'
+                  ? 'Menggunakan foto dari profil Kudagang'
+                  : (uploadedFiles.pas_foto ? uploadedFiles.pas_foto.name : 'Belum diunggah')
+              ]
             ]
           }
         ];
@@ -1921,6 +2117,138 @@
       }
     }
 
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function createFileUploadField({ id, label, hint, accept, kind, required = true }) {
+      const group = document.createElement('div');
+      group.className = 'field-group';
+      group.dataset.fid = id;
+
+      const renderFileState = () => {
+        const currentFile = uploadedFiles[id];
+        group.innerHTML = `
+          <label class="field-label">
+            ${escapeHtml(label)} ${required ? '<span class="req-star">*</span>' : ''}
+            ${hint ? `<span class="field-subhint">(${escapeHtml(hint)})</span>` : ''}
+          </label>
+          <div class="file-slot"></div>
+          <div class="error-feedback">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span class="err-txt">Silakan unggah berkas yang diminta.</span>
+          </div>
+        `;
+
+        const slot = group.querySelector('.file-slot');
+        if (currentFile) {
+          const thumbHtml = kind === 'jpg' && currentFile.dataUrl
+            ? `<img class="file-thumb" src="${currentFile.dataUrl}" alt="Pratinjau foto" />`
+            : `<span class="file-badge-pdf">PDF</span>`;
+
+          slot.innerHTML = `
+            <div class="file-preview-card">
+              <div class="file-preview-left">
+                ${thumbHtml}
+                <div style="min-width:0;">
+                  <div class="file-name">${escapeHtml(currentFile.name)}</div>
+                  <div class="file-size">${formatBytes(currentFile.size)} &bull; Siap diunggah ke Google Drive</div>
+                </div>
+              </div>
+              <button type="button" class="btn-remove-file">Ganti / Hapus</button>
+            </div>
+          `;
+          slot.querySelector('.btn-remove-file').addEventListener('click', () => {
+            delete uploadedFiles[id];
+            renderFileState();
+            notifyParentHeight();
+          });
+          return;
+        }
+
+        const zone = document.createElement('div');
+        zone.className = 'upload-zone';
+        zone.innerHTML = `
+          <input type="file" accept="${escapeHtml(accept)}" />
+          <div class="upload-icon-circle" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="upload-title">Klik untuk memilih file atau seret ke sini</div>
+          <div class="upload-meta">${escapeHtml(hint || '')}</div>
+        `;
+
+        const fileInput = zone.querySelector('input[type="file"]');
+        const handleFile = (file) => {
+          if (!file) return;
+          const lower = file.name.toLowerCase();
+          const isPdfValid = kind === 'pdf' && (file.type === 'application/pdf' || lower.endsWith('.pdf'));
+          const isJpgValid = kind === 'jpg' && (file.type === 'image/jpeg' || lower.endsWith('.jpg') || lower.endsWith('.jpeg'));
+
+          if (!isPdfValid && !isJpgValid) {
+            group.classList.add('has-error');
+            group.querySelector('.err-txt').textContent = kind === 'pdf'
+              ? 'Format file harus PDF (.pdf).'
+              : 'Format file harus JPG/JPEG (.jpg / .jpeg).';
+            fileInput.value = '';
+            return;
+          }
+          if (file.size > MAX_FILE_BYTES) {
+            group.classList.add('has-error');
+            group.querySelector('.err-txt').textContent = 'Ukuran file melebihi batas maksimal 5 MB.';
+            fileInput.value = '';
+            return;
+          }
+
+          const reader = new FileReader();
+          reader.onload = () => {
+            const dataUrl = String(reader.result || '');
+            const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
+            uploadedFiles[id] = {
+              name: file.name,
+              mimeType: file.type || (kind === 'pdf' ? 'application/pdf' : 'image/jpeg'),
+              size: file.size,
+              base64,
+              dataUrl: kind === 'jpg' ? dataUrl : ''
+            };
+            group.classList.remove('has-error');
+            renderFileState();
+            notifyParentHeight();
+          };
+          reader.readAsDataURL(file);
+        };
+
+        fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+        zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('is-dragover'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('is-dragover'));
+        zone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          zone.classList.remove('is-dragover');
+          handleFile(e.dataTransfer.files[0]);
+        });
+
+        slot.appendChild(zone);
+      };
+
+      renderFileState();
+      return group;
+    }
+
+    function renderPasFotoUpload(mode, slotEl) {
+      slotEl.innerHTML = '';
+      if (mode === 'upload') {
+        slotEl.appendChild(createFileUploadField({
+          id: 'pas_foto',
+          label: 'Unggah File Pas Foto 4x6 (JPG)',
+          hint: 'Format JPG/JPEG, maks. 5 MB',
+          accept: '.jpg,.jpeg,image/jpeg',
+          kind: 'jpg',
+          required: true
+        }));
+      }
+    }
+
     function validateStage() {
       let valid = true;
       const markError = (fid, msg) => {
@@ -1964,6 +2292,12 @@
         if (formData.prioritas_2 && !formData.alasan_2) markError('alasan_2');
         if (formData.prioritas_3 && !formData.alasan_3) markError('alasan_3');
       } else if (currentStage === 4) {
+        if (!uploadedFiles.disposisi) markError('disposisi', 'Berkas Disposisi Pimpinan (PDF) wajib diunggah.');
+        if (!formData.opsi_pas_foto) markError('opsi_pas_foto');
+        if (formData.opsi_pas_foto === 'upload' && !uploadedFiles.pas_foto) {
+          markError('pas_foto', 'File Pas Foto 4x6 (JPG) wajib diunggah.');
+        }
+      } else if (currentStage === 5) {
         if (!formData.setuju_kebenaran) markError('setuju_kebenaran');
         if (!formData.setuju_privasi) markError('setuju_privasi');
       }
@@ -2029,28 +2363,43 @@
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         btnNext.disabled = true;
-        btnNext.textContent = 'Menyimpan ke Spreadsheet...';
+        btnNext.textContent = 'Mengunggah berkas & menyimpan...';
         google.script.run
           .withSuccessHandler(completeSubmit)
           .withFailureHandler(() => {
-            showToast('Gagal menyimpan ke Google Sheets. Coba lagi.');
+            showToast('Gagal menyimpan ke Google Sheets / Drive. Coba lagi.');
             btnNext.disabled = false;
             btnNext.innerHTML = 'Kirim Pendaftaran &#10003;';
           })
-          .saveRegistration(formData);
+          .saveRegistration(formData, uploadedFiles);
         return;
       }
 
       if (PORTAL_CONFIG.webhookUrl) {
         btnNext.disabled = true;
-        btnNext.textContent = 'Mengirim...';
+        btnNext.textContent = 'Mengunggah berkas & mengirim...';
         try {
           const isGas = PORTAL_CONFIG.webhookUrl.includes('script.google.com');
+          const filesPayload = {};
+          if (uploadedFiles.disposisi) {
+            filesPayload.disposisi = {
+              name: uploadedFiles.disposisi.name,
+              mimeType: uploadedFiles.disposisi.mimeType,
+              base64: uploadedFiles.disposisi.base64
+            };
+          }
+          if (uploadedFiles.pas_foto && formData.opsi_pas_foto === 'upload') {
+            filesPayload.pas_foto = {
+              name: uploadedFiles.pas_foto.name,
+              mimeType: uploadedFiles.pas_foto.mimeType,
+              base64: uploadedFiles.pas_foto.base64
+            };
+          }
           const resp = await fetch(PORTAL_CONFIG.webhookUrl, {
             method: 'POST',
             mode: isGas ? 'no-cors' : 'cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ submittedAt: new Date().toISOString(), data: formData })
+            body: JSON.stringify({ submittedAt: new Date().toISOString(), data: formData, files: filesPayload })
           });
           if (!isGas && !resp.ok) throw new Error('HTTP ' + resp.status);
         } catch (err) {
