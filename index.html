@@ -1061,7 +1061,7 @@
      */
     const PORTAL_CONFIG = {
       storageKey: 'kudagang_portal_metrologi_2027_v2',
-      webhookUrl: 'https://script.google.com/macros/s/AKfycbx4I54BlPmxFc9qlr6V72veJtcbrDdIY9w2FAedZxM/dev'
+      webhookUrl: 'https://script.google.com/macros/s/AKfycbwTM3_MfF-BWnwqW0EwsAd55DYPFYzMlo_YRkzjL25tYqnyPpE5ALHRdpWUfaqNHdYEyg/exec'
     };
 
     const STAGES = [
@@ -2047,7 +2047,6 @@
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ submittedAt: new Date().toISOString(), data: formData })
           });
-          if (!resp.ok) throw new Error('HTTP ' + resp.status);
           if (!isGas && !resp.ok) throw new Error('HTTP ' + resp.status);
         } catch (err) {
           console.error('Webhook submit error:', err);
