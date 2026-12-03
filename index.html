@@ -426,19 +426,6 @@
     .form-control.no-leading {
       padding-left: 14px;
     }
-    .textarea-control {
-  padding: 11px 14px;
-  min-height: 110px;
-  line-height: 1.55;
-  resize: vertical;
-}
-
-.char-counter {
-  margin-top: 5px;
-  text-align: right;
-  font-size: 11.5px;
-  color: var(--text-light);
-}
 
     .form-control:focus {
       border-color: var(--teal-600);
@@ -1172,7 +1159,7 @@
       storageKey: 'kudagang_portal_metrologi_2027_v2',
       webhookUrl: 'https://script.google.com/macros/s/AKfycbwTM3_MfF-BWnwqW0EwsAd55DYPFYzMlo_YRkzjL25tYqnyPpE5ALHRdpWUfaqNHdYEyg/exec',
       // Tempel link Google Drive (misal: https://drive.google.com/file/d/FILE_ID/view?usp=sharing) atau File ID gambar header di sini:
-      headerImageUrl: 'https://lh3.googleusercontent.com/d/1Cc8qyTuSQpuHU8sNbXaJs4f40nMqAEMZ'
+      headerImageUrl: 'https://lh3.googleusercontent.com/d/1hir8BDF3EkIoOEUtRtqoyjYaSqgjYqrL'
     };
 
     const STAGES = [
@@ -1510,37 +1497,6 @@
       return group;
     }
 
-    function createTextareaField({ id, label, hint, placeholder, maxLength = 1000, rows = 4 }) {
-  const group = document.createElement('div');
-  group.className = 'field-group';
-  group.dataset.fid = id;
-
-  const val = formData[id] || '';
-  group.innerHTML = `
-    <label class="field-label" for="textarea_${id}">
-      ${escapeHtml(label)}
-      ${hint ? `<span class="field-subhint">(${escapeHtml(hint)})</span>` : ''}
-    </label>
-    <textarea
-      id="textarea_${id}"
-      class="form-control textarea-control"
-      rows="${rows}"
-      maxlength="${maxLength}"
-      placeholder="${escapeHtml(placeholder || '')}"
-    >${escapeHtml(val)}</textarea>
-    <div class="char-counter"><span class="char-count">${val.length}</span> / ${maxLength}</div>
-  `;
-
-  const textarea = group.querySelector('textarea');
-  const counter = group.querySelector('.char-count');
-  textarea.addEventListener('input', () => {
-    formData[id] = textarea.value;
-    counter.textContent = textarea.value.length;
-    saveDraft();
-  });
-
-  return group;
-}
     function createRadioCardsField({ id, label, hint, options, compact = false, onChange }) {
       const group = document.createElement('div');
       group.className = 'field-group';
@@ -1730,37 +1686,7 @@
       if (currentStage === 0) {
         // Tahap 1: Disclaimer + Identitas Peserta
         container.appendChild(createDisclaimerBox());
-        // Pernyataan Pelatihan PNBP
-        (() => {
-          const group = document.createElement('div');
-          group.className = 'field-group';
-          group.dataset.fid = 'setuju_pnbp';
-          const checked = Boolean(formData.setuju_pnbp);
 
-          group.innerHTML = `
-            <label class="field-label">
-              Pelatihan PNBP <span class="req-star">*</span>
-            </label>
-            <label class="consent-item ${checked ? 'is-checked' : ''}">
-              <input type="checkbox" ${checked ? 'checked' : ''} />
-              <span>Saya memahami bahwa pelatihan ini dikenakan biaya PNBP sesuai tarif yang berlaku.</span>
-            </label>
-            <div class="error-feedback">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              <span class="err-txt">Anda harus mencentang pernyataan Pelatihan PNBP ini sebelum melanjutkan.</span>
-            </div>
-          `;
-
-          const cb = group.querySelector('input');
-          const lbl = group.querySelector('.consent-item');
-          cb.addEventListener('change', () => {
-            formData.setuju_pnbp = cb.checked;
-            saveDraft();
-            lbl.classList.toggle('is-checked', cb.checked);
-            group.classList.remove('has-error');
-          });
-          container.appendChild(group);
-        })();
         container.appendChild(createTextField({
           id: 'nama_lengkap',
           label: 'Nama Lengkap beserta Gelar Akademik',
@@ -2121,14 +2047,30 @@
           container.appendChild(box);
         });
 
+        const usulanGroup = document.createElement('div');
+        usulanGroup.className = 'field-group';
+        usulanGroup.dataset.fid = 'usulan_pelatihan';
+        usulanGroup.innerHTML = `
+          <label class="field-label" for="input_usulan_pelatihan">
+            Usulan Pelatihan Bagi Peserta
+            <span class="field-subhint">(Opsional — jika ada pelatihan lain yang dibutuhkan atau saran tambahan)</span>
+          </label>
+          <textarea
+            id="input_usulan_pelatihan"
+            class="form-control no-leading"
+            rows="3"
+            placeholder="Tuliskan usulan judul pelatihan atau masukan Anda di sini..."
+            style="resize:vertical; min-height:88px; line-height:1.5;"
+          >${escapeHtml(formData.usulan_pelatihan || '')}</textarea>
+        `;
+        usulanGroup.querySelector('textarea').addEventListener('input', (e) => {
+          formData.usulan_pelatihan = e.target.value;
+          saveDraft();
+        });
+        container.appendChild(usulanGroup);
+
         container.appendChild(createDisclaimerBox());
-container.appendChild(createTextareaField({
-  id: 'usulan_pelatihan',
-  label: 'Usulan Pelatihan',
-  hint: 'Opsional',
-  placeholder: 'Tuliskan usulan topik atau jenis pelatihan metrologi yang Anda butuhkan, beserta alasannya (jika ada)...',
-  maxLength: 1000
-}));
+
         const consents = [
           {
             id: 'setuju_kebenaran',
@@ -2341,7 +2283,6 @@ container.appendChild(createTextareaField({
       };
 
       if (currentStage === 0) {
-                if (!formData.setuju_pnbp) markError('setuju_pnbp', 'Anda harus mencentang pernyataan Pelatihan PNBP ini.');
         if (!(formData.nama_lengkap || '').trim()) markError('nama_lengkap', 'Nama lengkap beserta gelar wajib diisi.');
         if (!/^\d{18}$/.test(formData.nip || '')) markError('nip', 'NIP harus terdiri dari 18 digit angka.');
         if (!formData.jenis_kelamin) markError('jenis_kelamin');
