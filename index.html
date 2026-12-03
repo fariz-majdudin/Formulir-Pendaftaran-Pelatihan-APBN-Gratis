@@ -426,6 +426,19 @@
     .form-control.no-leading {
       padding-left: 14px;
     }
+    .textarea-control {
+  padding: 11px 14px;
+  min-height: 110px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.char-counter {
+  margin-top: 5px;
+  text-align: right;
+  font-size: 11.5px;
+  color: var(--text-light);
+}
 
     .form-control:focus {
       border-color: var(--teal-600);
@@ -1497,6 +1510,37 @@
       return group;
     }
 
+    function createTextareaField({ id, label, hint, placeholder, maxLength = 1000, rows = 4 }) {
+  const group = document.createElement('div');
+  group.className = 'field-group';
+  group.dataset.fid = id;
+
+  const val = formData[id] || '';
+  group.innerHTML = `
+    <label class="field-label" for="textarea_${id}">
+      ${escapeHtml(label)}
+      ${hint ? `<span class="field-subhint">(${escapeHtml(hint)})</span>` : ''}
+    </label>
+    <textarea
+      id="textarea_${id}"
+      class="form-control textarea-control"
+      rows="${rows}"
+      maxlength="${maxLength}"
+      placeholder="${escapeHtml(placeholder || '')}"
+    >${escapeHtml(val)}</textarea>
+    <div class="char-counter"><span class="char-count">${val.length}</span> / ${maxLength}</div>
+  `;
+
+  const textarea = group.querySelector('textarea');
+  const counter = group.querySelector('.char-count');
+  textarea.addEventListener('input', () => {
+    formData[id] = textarea.value;
+    counter.textContent = textarea.value.length;
+    saveDraft();
+  });
+
+  return group;
+}
     function createRadioCardsField({ id, label, hint, options, compact = false, onChange }) {
       const group = document.createElement('div');
       group.className = 'field-group';
@@ -2048,7 +2092,13 @@
         });
 
         container.appendChild(createDisclaimerBox());
-
+container.appendChild(createTextareaField({
+  id: 'usulan_pelatihan',
+  label: 'Usulan Pelatihan',
+  hint: 'Opsional',
+  placeholder: 'Tuliskan usulan topik atau jenis pelatihan metrologi yang Anda butuhkan, beserta alasannya (jika ada)...',
+  maxLength: 1000
+}));
         const consents = [
           {
             id: 'setuju_kebenaran',
