@@ -1637,8 +1637,6 @@
             id: 'sub_unit_daerah',
             label: `Kabupaten / Kota (${inst})`,
             options: list,
-            searchable: true,
-            placeholder: `Pilih Kabupaten/Kota di ${inst}...`
           }));
         } else {
           containerEl.appendChild(createTextField({
@@ -1799,7 +1797,7 @@
         // Tahap 3: Informasi Instansi & Kontak
         container.appendChild(createTextField({
           id: 'no_hp',
-          label: 'Nomor HP',
+          label: 'Nomor WhatsApp',
           hint: 'Angka saja tanpa pemisah/spasi',
           placeholder: '081234567890',
           maxLength: 15,
@@ -1811,9 +1809,9 @@
 
         container.appendChild(createTextField({
           id: 'email_pribadi',
-          label: 'Email',
+          label: 'Email Pribadi',
           type: 'email',
-          placeholder: 'nama@instansi.go.id',
+          placeholder: 'nama@gmail.com',
           iconSvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg>',
           validator: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
           validMsg: 'Format email valid.'
@@ -1821,8 +1819,9 @@
 
         container.appendChild(createTextField({
           id: 'nama_unit_kerja',
-          label: 'Nama Unit Kerja',
-          placeholder: 'Contoh: UPTD Metrologi Legal Dinas Perdagangan...',
+          label: 'Nama Unit Kerja'
+          label: 'Contok Penamaan : UPTD Metrologi Legal Dinas Perdagangan Kota Bandung'
+                                    'Bidang Metrologi Dinas Dinas Perindag Kota Pagar Alam'
           iconSvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>',
           validator: (v) => v.trim().length >= 3,
           validMsg: 'Nama unit kerja tercatat.'
@@ -1831,10 +1830,8 @@
         const subRegionSlot = document.createElement('div');
         container.appendChild(createSelectField({
           id: 'instansi_induk',
-          label: 'Kementerian/Lembaga/Pemerintah Kabupaten/Kota yang menaungi unit kerja Anda',
+          label: 'Kementerian/Lembaga/Pemerintah Kabupaten/Kota yang menaungi unit kerja And',
           options: INSTITUTIONS.map((i) => i.label),
-          searchable: true,
-          placeholder: 'Cari & pilih Kementerian / Provinsi...',
           onChange: (val) => {
             delete formData.sub_unit_daerah;
             saveDraft();
