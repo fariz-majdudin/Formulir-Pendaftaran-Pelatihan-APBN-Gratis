@@ -567,6 +567,84 @@
       color: var(--navy-950);
     }
 
+    /* Checkbox Card Grid (pilih lebih dari satu) */
+    .checkbox-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .checkbox-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 15px;
+      border: 1.5px solid var(--border-input);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      cursor: pointer;
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .checkbox-card:hover {
+      border-color: var(--teal-500);
+      background: #f8fcfd;
+    }
+
+    .checkbox-card input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .checkbox-box {
+      width: 19px;
+      height: 19px;
+      border-radius: 5px;
+      border: 2px solid #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #ffffff;
+      position: relative;
+    }
+
+    .checkbox-box::after {
+      content: "";
+      width: 5px;
+      height: 9px;
+      border: solid #ffffff;
+      border-width: 0 2.5px 2.5px 0;
+      transform: rotate(45deg) scale(0);
+      transition: transform 0.15s ease;
+      margin-top: -2px;
+    }
+
+    .checkbox-card.is-selected {
+      border-color: var(--teal-600);
+      background: var(--teal-50);
+      box-shadow: 0 0 0 2px rgba(14, 116, 131, 0.12);
+    }
+
+    .checkbox-card.is-selected .checkbox-box {
+      border-color: var(--teal-600);
+      background: var(--teal-600);
+    }
+
+    .checkbox-card.is-selected .checkbox-box::after {
+      transform: rotate(45deg) scale(1);
+    }
+
+    .checkbox-card-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--navy-950);
+    }
+
     /* Select with quick filter */
     .select-filter-wrap {
       display: flex;
@@ -1159,7 +1237,7 @@
       storageKey: 'kudagang_portal_metrologi_2027_v2',
       webhookUrl: 'https://script.google.com/macros/s/AKfycbwTM3_MfF-BWnwqW0EwsAd55DYPFYzMlo_YRkzjL25tYqnyPpE5ALHRdpWUfaqNHdYEyg/exec',
       // Tempel link Google Drive (misal: https://drive.google.com/file/d/FILE_ID/view?usp=sharing) atau File ID gambar header di sini:
-      headerImageUrl: 'https://lh3.googleusercontent.com/d/1Cc8qyTuSQpuHU8sNbXaJs4f40nMqAEMZ'
+      headerImageUrl: 'https://lh3.googleusercontent.com/d/1hir8BDF3EkIoOEUtRtqoyjYaSqgjYqrL'
     };
 
     const STAGES = [
@@ -1239,8 +1317,6 @@
 
     const KEMENDAG_UNITS = [
       'Direktorat Metrologi',
-      'Balai Pengujian UTTP',
-      'Balai Pengelolaan SUML',
       'BSML Regional I',
       'BSML Regional II',
       'BSML Regional III',
@@ -1335,6 +1411,30 @@
       ...PRIORITY_REASONS,
       'Tidak Ada'
     ];
+
+    // Pertanyaan tambahan berdasarkan jenis pelatihan terpilih (PUBBM / TBO)
+    const TBO_EQUIPMENT_OPTIONS = [
+      'Timbangan Pegas',
+      'Timbangan Dacin',
+      'Timbangan Meja',
+      'Neraca',
+      'Timbangan Bobot Ingsut',
+      'Timbangan Sentisimal',
+      'Timbangan Elektronik',
+      'Anak Timbangan Standar'
+    ];
+
+    function isPubbmTraining(name) {
+      return /(PU\s*BBM|PUBBM)/i.test(String(name || ''));
+    }
+
+    function isTboTraining(name) {
+      return /\bTBO\b/i.test(String(name || ''));
+    }
+
+    function getSelectedTrainingPriorities() {
+      return [formData.prioritas_1, formData.prioritas_2, formData.prioritas_3].filter(Boolean);
+    }
 
     // Deteksi embed iframe
     if (new URLSearchParams(window.location.search).get('embed') === '1' || window.self !== window.top) {
@@ -1540,6 +1640,56 @@
           card.classList.add('is-selected');
           group.classList.remove('has-error');
           if (onChange) onChange(val);
+        });
+
+        grid.appendChild(card);
+      });
+
+      return group;
+    }
+
+    function createCheckboxGroupField({ id, label, hint, options }) {
+      const group = document.createElement('div');
+      group.className = 'field-group';
+      group.dataset.fid = id;
+
+      group.innerHTML = `
+        <label class="field-label">
+          ${escapeHtml(label)} <span class="req-star">*</span>
+          ${hint ? `<span class="field-subhint">(${escapeHtml(hint)})</span>` : ''}
+        </label>
+        <div class="checkbox-cards"></div>
+        <div class="error-feedback">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span class="err-txt">Silakan pilih minimal satu opsi.</span>
+        </div>
+      `;
+
+      const grid = group.querySelector('.checkbox-cards');
+      const current = Array.isArray(formData[id]) ? formData[id] : [];
+
+      options.forEach((opt) => {
+        const checked = current.includes(opt);
+        const card = document.createElement('label');
+        card.className = `checkbox-card ${checked ? 'is-selected' : ''}`;
+        card.innerHTML = `
+          <input type="checkbox" value="${escapeHtml(opt)}" ${checked ? 'checked' : ''} />
+          <span class="checkbox-box" aria-hidden="true"></span>
+          <span class="checkbox-card-label">${escapeHtml(opt)}</span>
+        `;
+
+        card.querySelector('input').addEventListener('change', (e) => {
+          const arr = Array.isArray(formData[id]) ? [...formData[id]] : [];
+          if (e.target.checked) {
+            if (!arr.includes(opt)) arr.push(opt);
+          } else {
+            const idx = arr.indexOf(opt);
+            if (idx > -1) arr.splice(idx, 1);
+          }
+          formData[id] = arr;
+          saveDraft();
+          card.classList.toggle('is-selected', e.target.checked);
+          group.classList.remove('has-error');
         });
 
         grid.appendChild(card);
@@ -1827,8 +1977,8 @@
         container.appendChild(createTextField({
           id: 'nama_unit_kerja',
           label: 'Nama Unit Kerja',
-          exampleHtml: '<div style="display:flex; gap:6px; flex-wrap:wrap;"><span>Contoh Penamaan :</span><span>1. UPTD Metrologi Legal Dinas Perdagangan Kota Bandung<br/>2. Bidang Metrologi Dinas Perindustrian dan Perdagangan Kota Pagar Alam</span></div>',
-          placeholder: 'Nama Unit Kerja',
+          exampleHtml: '<div style="display:flex; gap:6px; flex-wrap:wrap;"><span>Contoh Penamaan :</span><span>UPTD Metrologi Legal Dinas Perdagangan Kota Bandung<br/>Bidang Metrologi Dinas Perindag Kota Pagar Alam</span></div>',
+          placeholder: '',
           iconSvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>',
           validator: (v) => v.trim().length >= 3,
           validMsg: 'Nama unit kerja tercatat.'
@@ -1854,12 +2004,18 @@
         `;
         container.appendChild(badge);
 
+        const followupSlot = document.createElement('div');
+
         container.appendChild(createSelectField({
           id: 'prioritas_1',
           label: 'Prioritas 1: Pelatihan yang akan diikuti',
           options: branch.options,
           required: true,
-          placeholder: 'Pilih pelatihan prioritas 1...'
+          placeholder: 'Pilih pelatihan prioritas 1...',
+          onChange: () => {
+            renderTrainingFollowups(followupSlot);
+            notifyParentHeight();
+          }
         }));
 
         container.appendChild(createSelectField({
@@ -1881,6 +2037,7 @@
           onChange: (val) => {
             if (!val) { delete formData.alasan_2; saveDraft(); }
             renderOptionalReason(2, val, p2ReasonSlot);
+            renderTrainingFollowups(followupSlot);
             notifyParentHeight();
           }
         }));
@@ -1898,11 +2055,15 @@
           onChange: (val) => {
             if (!val) { delete formData.alasan_3; saveDraft(); }
             renderOptionalReason(3, val, p3ReasonSlot);
+            renderTrainingFollowups(followupSlot);
             notifyParentHeight();
           }
         }));
         container.appendChild(p3ReasonSlot);
         renderOptionalReason(3, formData.prioritas_3, p3ReasonSlot);
+
+        container.appendChild(followupSlot);
+        renderTrainingFollowups(followupSlot);
       } else if (currentStage === 4) {
         // Tahap 5: Unggah Berkas Pendaftaran
         const infoBanner = document.createElement('div');
@@ -1949,6 +2110,20 @@
         renderPasFotoUpload(formData.opsi_pas_foto, pasFotoSlot);
       } else if (currentStage === 5) {
         // Tahap 6: Konfirmasi Pendaftaran
+        const selectedTrainingPriorities = getSelectedTrainingPriorities();
+        const pelatihanSummaryRows = [
+          ['Prioritas 1', formData.prioritas_1],
+          ['Alasan Prioritas 1', formData.alasan_1],
+          ['Prioritas 2', formData.prioritas_2 || 'Tidak dipilih'],
+          ['Prioritas 3', formData.prioritas_3 || 'Tidak dipilih']
+        ];
+        if (selectedTrainingPriorities.some(isPubbmTraining)) {
+          pelatihanSummaryRows.push(['Akses Peralatan PUBBM', formData.akses_pubbm || '-']);
+        }
+        if (selectedTrainingPriorities.some(isTboTraining)) {
+          pelatihanSummaryRows.push(['Akses Peralatan TBO', (formData.akses_peralatan_tbo || []).join(', ') || '-']);
+        }
+
         const summaryBlocks = [
           {
             title: '1. Identitas Peserta',
@@ -1987,12 +2162,7 @@
           {
             title: '4. Pilihan Pelatihan T.A. 2027',
             stepIdx: 3,
-            rows: [
-              ['Prioritas 1', formData.prioritas_1],
-              ['Alasan Prioritas 1', formData.alasan_1],
-              ['Prioritas 2', formData.prioritas_2 || 'Tidak dipilih'],
-              ['Prioritas 3', formData.prioritas_3 || 'Tidak dipilih']
-            ]
+            rows: pelatihanSummaryRows
           },
           {
             title: '5. Berkas Pendaftaran',
@@ -2033,7 +2203,35 @@
           container.appendChild(box);
         });
 
+        const usulanGroup = document.createElement('div');
+        usulanGroup.className = 'field-group';
+        usulanGroup.dataset.fid = 'usulan_pelatihan';
+        usulanGroup.innerHTML = `
+          <label class="field-label" for="input_usulan_pelatihan">
+            Usulan Pelatihan Bagi Peserta
+            <span class="field-subhint">(Opsional — jika ada pelatihan lain yang dibutuhkan atau saran tambahan)</span>
+          </label>
+          <textarea
+            id="input_usulan_pelatihan"
+            class="form-control no-leading"
+            rows="3"
+            placeholder="Tuliskan usulan judul pelatihan atau masukan Anda di sini..."
+            style="resize:vertical; min-height:88px; line-height:1.5;"
+          >${escapeHtml(formData.usulan_pelatihan || '')}</textarea>
+        `;
+        usulanGroup.querySelector('textarea').addEventListener('input', (e) => {
+          formData.usulan_pelatihan = e.target.value;
+          saveDraft();
+        });
+        container.appendChild(usulanGroup);
+
+        container.appendChild(createDisclaimerBox());
+
         const consents = [
+          {
+            id: 'setuju_kebenaran',
+            text: 'Saya menyatakan bahwa seluruh data yang disampaikan adalah benar dan dapat digunakan untuk mencetak Sertifikat Pelatihan.'
+          },
           {
             id: 'setuju_privasi',
             text: 'Saya menyetujui penggunaan data pribadi untuk keperluan administrasi dan penyelenggaraan pelatihan.'
@@ -2093,6 +2291,36 @@
           required: true,
           placeholder: `Pilih alasan prioritas ${num}...`
         }));
+      }
+    }
+
+    // Menampilkan pertanyaan tambahan bila pelatihan terpilih terkait PUBBM / TBO
+    function renderTrainingFollowups(slotEl) {
+      slotEl.innerHTML = '';
+      const selected = getSelectedTrainingPriorities();
+
+      if (selected.some(isPubbmTraining)) {
+        slotEl.appendChild(createRadioCardsField({
+          id: 'akses_pubbm',
+          label: 'Apakah Anda memiliki akses terhadap peralatan PUBBM?',
+          hint: 'Terkait pelatihan PU BBM yang Anda pilih',
+          options: ['Ya', 'Tidak']
+        }));
+      } else if (formData.akses_pubbm) {
+        delete formData.akses_pubbm;
+        saveDraft();
+      }
+
+      if (selected.some(isTboTraining)) {
+        slotEl.appendChild(createCheckboxGroupField({
+          id: 'akses_peralatan_tbo',
+          label: 'Pilihlah peralatan di bawah ini (bisa lebih dari satu) yang Anda memiliki akses',
+          hint: 'Terkait pelatihan TBO yang Anda pilih',
+          options: TBO_EQUIPMENT_OPTIONS
+        }));
+      } else if (formData.akses_peralatan_tbo) {
+        delete formData.akses_peralatan_tbo;
+        saveDraft();
       }
     }
 
@@ -2270,6 +2498,13 @@
         if (!formData.alasan_1) markError('alasan_1');
         if (formData.prioritas_2 && !formData.alasan_2) markError('alasan_2');
         if (formData.prioritas_3 && !formData.alasan_3) markError('alasan_3');
+        const selectedTrainingPriorities = getSelectedTrainingPriorities();
+        if (selectedTrainingPriorities.some(isPubbmTraining) && !formData.akses_pubbm) {
+          markError('akses_pubbm', 'Silakan pilih Ya atau Tidak.');
+        }
+        if (selectedTrainingPriorities.some(isTboTraining) && !(Array.isArray(formData.akses_peralatan_tbo) && formData.akses_peralatan_tbo.length)) {
+          markError('akses_peralatan_tbo', 'Pilih minimal satu peralatan yang Anda miliki aksesnya.');
+        }
       } else if (currentStage === 4) {
         if (!uploadedFiles.disposisi) markError('disposisi', 'Berkas Disposisi Pimpinan (PDF) wajib diunggah.');
         if (!formData.opsi_pas_foto) markError('opsi_pas_foto');
