@@ -2203,35 +2203,10 @@
           container.appendChild(box);
         });
 
-        const usulanGroup = document.createElement('div');
-        usulanGroup.className = 'field-group';
-        usulanGroup.dataset.fid = 'usulan_pelatihan';
-        usulanGroup.innerHTML = `
-          <label class="field-label" for="input_usulan_pelatihan">
-            Usulan Pelatihan Bagi Peserta
-            <span class="field-subhint">(Opsional — jika ada pelatihan lain yang dibutuhkan atau saran tambahan)</span>
-          </label>
-          <textarea
-            id="input_usulan_pelatihan"
-            class="form-control no-leading"
-            rows="3"
-            placeholder="Tuliskan usulan judul pelatihan atau masukan Anda di sini..."
-            style="resize:vertical; min-height:88px; line-height:1.5;"
-          >${escapeHtml(formData.usulan_pelatihan || '')}</textarea>
-        `;
-        usulanGroup.querySelector('textarea').addEventListener('input', (e) => {
-          formData.usulan_pelatihan = e.target.value;
-          saveDraft();
-        });
         container.appendChild(usulanGroup);
 
         container.appendChild(createDisclaimerBox());
 
-        const consents = [
-          {
-            id: 'setuju_kebenaran',
-            text: 'Saya menyatakan bahwa seluruh data yang disampaikan adalah benar dan dapat digunakan untuk mencetak Sertifikat Pelatihan.'
-          },
           {
             id: 'setuju_privasi',
             text: 'Saya menyetujui penggunaan data pribadi untuk keperluan administrasi dan penyelenggaraan pelatihan.'
