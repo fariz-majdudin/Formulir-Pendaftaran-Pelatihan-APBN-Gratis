@@ -2545,7 +2545,7 @@
 
       const btnNext = document.getElementById('btnNext');
       const completeSubmit = () => {
-                localStorage.removeItem(PORTAL_CONFIG.storageKey);
+        localStorage.removeItem(PORTAL_CONFIG.storageKey);
 
         const portalUrl = (PORTAL_CONFIG.portalUtamaUrl || '').trim();
         const portalLinkHtml = /^https?:\/\//i.test(portalUrl)
